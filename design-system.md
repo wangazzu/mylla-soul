@@ -14,6 +14,7 @@ Ao criar um componente novo, adicione-o nas duas.
 | `--amarelo` | `#FFB800` | Sol, gradientes, filetes |
 | `--laranja` | `#FF7A00` | Gradientes, detalhes |
 | `--coral` | `#FF5A5A` | Play de vídeo, fechar lightbox |
+| `--gradiente-rosa` | `#F472B6 → #DB2777` | Selos, sticker e faixa de estatísticas |
 | `--verde-wa` | `#25D366` | Botões WhatsApp |
 | `--rosa-bg` | `#FFE9F1` | Card pastel |
 | `--verde-bg` | `#E4F6EA` | Card pastel |
@@ -21,7 +22,7 @@ Ao criar um componente novo, adicione-o nas duas.
 | `--amarelo-bg` | `#FFF3D6` | Card pastel |
 | `--creme` | `#FFFBF3` | Fundo do site |
 
-Regra: fundo creme/branco + tinta; rosa para selos, roxo para destaques e foco; pastéis só em cards; gradiente amarelo→laranja só em CTAs solares.
+Regra: fundo creme/branco + tinta; rosa para selos, sticker e faixa de estatísticas; roxo para destaques e foco; pastéis só em cards; gradiente amarelo→laranja só em CTAs solares.
 
 ## 2. Tipografia
 
