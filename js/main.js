@@ -174,6 +174,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const lbNext = lightbox ? lightbox.querySelector(".lb-next") : null;
   if (lbPrev) lbPrev.addEventListener("click", () => navLightbox(-1));
   if (lbNext) lbNext.addEventListener("click", () => navLightbox(1));
+  // Captura: controles nativos do <video> podem consumir Escape se o foco estiver nele
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") closeLightbox();
     if (lightbox && !lightbox.hidden && e.key === "ArrowLeft") navLightbox(-1);
@@ -188,7 +189,7 @@ document.addEventListener("DOMContentLoaded", () => {
       else if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo.focus(); }
       else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
     }
-  });
+  }, true);
 
   // Fallback de imagem quebrada (estado de erro)
   document.querySelectorAll("img").forEach(img => {
