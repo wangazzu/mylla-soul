@@ -62,11 +62,13 @@ document.addEventListener("DOMContentLoaded", () => {
     revealEls.forEach(el => { el.classList.add("reveal"); io.observe(el); });
   }
 
-  // Contadores animados da faixa roxa
+  // Contadores animados da faixa de estatísticas
   const counters = document.querySelectorAll("[data-count]");
   const fmt = n => n.toLocaleString("pt-BR");
+  const valor = el => parseInt(el.dataset.count, 10) || 0;
+  const reduzMovimento = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const anim = el => {
-    const target = parseInt(el.dataset.count, 10) || 0;
+    const target = valor(el);
     const t0 = performance.now(), dur = 1400;
     const tick = t => {
       const p = Math.min((t - t0) / dur, 1);
@@ -77,10 +79,17 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   if ("IntersectionObserver" in window) {
     const io2 = new IntersectionObserver(entries => {
-      entries.forEach(en => { if (en.isIntersecting) { anim(en.target); io2.unobserve(en.target); } });
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        const el = en.target;
+        // Com movimento reduzido, mostra o valor final sem animar
+        if (reduzMovimento) el.textContent = fmt(valor(el));
+        else anim(el);
+        io2.unobserve(el);
+      });
     }, { threshold: 0.4 });
     counters.forEach(el => io2.observe(el));
-  } else { counters.forEach(el => { el.textContent = fmt(parseInt(el.dataset.count, 10) || 0); }); }
+  } else { counters.forEach(el => { el.textContent = fmt(valor(el)); }); }
 
   // Player local estilizado: botão play temático; controles nativos só durante a reprodução
   // Ao dar play em um, pausa qualquer outro que esteja tocando
@@ -118,9 +127,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const i = locais.indexOf(video);
     if (lbCount) lbCount.textContent = locais.length > 1 ? ((i + 1) + " / " + locais.length) : "";
   }
-  function openLightbox(frame, video, btn) {
+  function openLightbox(frame, video, btn, navegando) {
     if (!lightbox || !stage) { video.play(); return; }
-    lastFocus = document.activeElement;
+    // Na navegação entre vídeos, preserva o botão de play original como foco de retorno
+    if (!navegando) lastFocus = document.activeElement;
     video._frame = frame; video._btn = btn;
     stage.append(video);
     lightbox.hidden = false;
@@ -158,7 +168,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const v = locais[(locais.indexOf(cur) + d + locais.length) % locais.length];
     const f = v._frame || v.closest(".video-frame");
     const b = v._btn || (f && f.querySelector(".video-start"));
-    openLightbox(f, v, b);
+    openLightbox(f, v, b, true);
   }
   const lbPrev = lightbox ? lightbox.querySelector(".lb-prev") : null;
   const lbNext = lightbox ? lightbox.querySelector(".lb-next") : null;
@@ -168,6 +178,16 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "Escape") closeLightbox();
     if (lightbox && !lightbox.hidden && e.key === "ArrowLeft") navLightbox(-1);
     if (lightbox && !lightbox.hidden && e.key === "ArrowRight") navLightbox(1);
+    // Modal prende o foco: Tab nunca sai para o restante da página
+    if (lightbox && !lightbox.hidden && e.key === "Tab") {
+      const focaveis = [...lightbox.querySelectorAll('button, video[controls], [href], [tabindex]:not([tabindex="-1"])')]
+        .filter(el => !el.disabled && el.getClientRects().length);
+      if (!focaveis.length) return;
+      const primeiro = focaveis[0], ultimo = focaveis[focaveis.length - 1];
+      if (!lightbox.contains(document.activeElement)) { e.preventDefault(); primeiro.focus(); }
+      else if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo.focus(); }
+      else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro.focus(); }
+    }
   });
 
   // Fallback de imagem quebrada (estado de erro)
@@ -196,7 +216,11 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.textContent = open ? "✕" : "☰";
       });
       menu.addEventListener("click", e => {
-        if (e.target.tagName === "A") { menu.classList.remove("open"); btn.textContent = "☰"; }
+        if (e.target.tagName === "A") {
+          menu.classList.remove("open");
+          btn.setAttribute("aria-expanded", "false");
+          btn.textContent = "☰";
+        }
       });
     }
   });
